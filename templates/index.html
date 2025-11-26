@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Hate Speech Detector</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="container">
+    <h1>Hate Speech Detector</h1>
+
+    <form method="POST" action="/predict" id="predict-form">
+      <label for="tweet">Enter text / tweet</label>
+      <textarea id="tweet" name="tweet" placeholder="Type or paste text here..." required>{{ tweet or "" }}</textarea>
+      <div class="actions">
+        <button type="submit">Analyze</button>
+        <button type="button" id="apiBtn">Analyze (AJAX)</button>
+      </div>
+    </form>
+
+    <div id="result">
+      {% if error %}
+        <p class="error">{{ error }}</p>
+      {% endif %}
+      {% if prediction %}
+        <h2>Prediction</h2>
+        <p class="prediction">{{ prediction }}</p>
+      {% endif %}
+    </div>
+
+    <div class="note">
+      <p>Tip: The model was trained on the Davidson Twitter dataset (English). Results may vary for slang, other languages, or highly contextual/sarcastic text.</p>
+    </div>
+  </div>
+
+  <script>
+    // Small script to call JSON API (AJAX) without reloading.
+    document.getElementById('apiBtn').addEventListener('click', async function () {
+      const text = document.getElementById('tweet').value.trim();
+      if (!text) {
+        alert('Please enter text first.');
+        return;
+      }
+      try {
+        const resp = await fetch('/api/predict', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ text })
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+          alert(data.error || 'Prediction error');
+          return;
+        }
+        // Show result in page
+        const resultDiv = document.getElementById('result');
+        resultDiv.innerHTML = `<h2>Prediction (AJAX)</h2><p class="prediction">${data.label}</p>`;
+      } catch (err) {
+        alert('Request failed: ' + err.message);
+      }
+    });
+  </script>
+</body>
+</html>
