@@ -14,7 +14,7 @@ nltk.download('punkt_tab')
 
 
 # Load dataset
-df = pd.read_csv("dataset.csv")
+df = pd.read_csv("cleaned_dataset.csv")
 
 # Drop unnecessary ID column
 if "Unnamed: 0" in df.columns:

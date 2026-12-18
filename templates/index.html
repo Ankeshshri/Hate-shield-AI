@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Hate Speech Detector</title>
+  <title>Hate Shield</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
@@ -26,6 +26,9 @@
       {% if prediction %}
         <h2>Prediction</h2>
         <p class="prediction">{{ prediction }}</p>
+        {% if model_type %}
+          <p class="model-info">Model: {{ model_type }}{% if confidence is not none %} | Confidence: {{ "%.2f"|format(confidence * 100) }}%{% endif %}</p>
+        {% endif %}
       {% endif %}
     </div>
 
@@ -55,7 +58,10 @@
         }
         // Show result in page
         const resultDiv = document.getElementById('result');
-        resultDiv.innerHTML = `<h2>Prediction (AJAX)</h2><p class="prediction">${data.label}</p>`;
+        const confidence = data.confidence === null || data.confidence === undefined
+          ? ''
+          : ` | Confidence: ${(data.confidence * 100).toFixed(2)}%`;
+        resultDiv.innerHTML = `<h2>Prediction (AJAX)</h2><p class="prediction">${data.label}</p><p class="model-info">Model: ${data.model_type.toUpperCase()}${confidence}</p>`;
       } catch (err) {
         alert('Request failed: ' + err.message);
       }
